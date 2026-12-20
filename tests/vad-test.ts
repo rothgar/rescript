@@ -1,7 +1,9 @@
 import {
   MAX_SEGMENT_S,
   VAD_FRAME_SIZE,
+  VAD_SAMPLE_RATE,
   energySpeechFrames,
+  fullAudioSegments,
   speechSegmentsFromFrames,
 } from "../lib/vad";
 
@@ -126,6 +128,20 @@ function assert(cond: boolean, msg: string) {
   const segs = speechSegmentsFromFrames(frames, total, { maxGapS: 1.5, padS: 0 });
   assert(segs.length === 1, "short continuous speech should stay one segment");
   assert(segs[0].endSample === total, "segment should reach the end of the audio");
+}
+
+// Full-audio fallback (VAD failed / found nothing) must still respect the
+// segment cap: a 34-minute file as one segment overflows WebGPU buffers.
+{
+  const total = VAD_SAMPLE_RATE * 2033;
+  const segs = fullAudioSegments(new Float32Array(total));
+  assert(segs.length === Math.ceil(2033 / MAX_SEGMENT_S), "long fallback is split at the cap");
+  assert(
+    segs.every((s, i) => s.startSample === (i === 0 ? 0 : segs[i - 1].endSample)),
+    "fallback segments are contiguous"
+  );
+  assert(segs[segs.length - 1].endSample === total, "fallback covers all audio");
+  assert(fullAudioSegments(new Float32Array(0)).length === 0, "empty audio");
 }
 
 console.log("ALL VAD TESTS PASSED");

@@ -81,6 +81,7 @@ import {
   VAD_FRAME_SIZE,
   VAD_SAMPLE_RATE,
   energySpeechFrames,
+  fullAudioSegments,
   speechSegmentsFromFrames,
   type SpeechSegment,
 } from "@/lib/vad";
@@ -693,7 +694,7 @@ function segmentsOrFull(
   });
   if (segments.length > 0) return segments;
   console.warn("VAD found no speech; falling back to full audio.");
-  return [{ startSample: 0, endSample: audio.length }];
+  return fullAudioSegments(audio);
 }
 
 /**
@@ -713,7 +714,7 @@ async function detectSpeechSegments(
     return { segments: segmentsOrFull(frames, audio), frames };
   } catch (err) {
     console.warn("Speech segmentation failed; falling back to full audio.", err);
-    return { segments: [{ startSample: 0, endSample: audio.length }], frames: [] };
+    return { segments: fullAudioSegments(audio), frames: [] };
   }
 }
 

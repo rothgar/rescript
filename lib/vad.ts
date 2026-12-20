@@ -188,6 +188,23 @@ export function speechSegmentsFromFrames(
 }
 
 /**
+ * Cover the whole recording in fixed segments of at most `maxSegmentS`, for
+ * when speech detection failed or found nothing. One segment as long as the
+ * file is too big for a single WebGPU inference run on long recordings.
+ */
+export function fullAudioSegments(
+  audio: Float32Array,
+  maxSegmentS = MAX_SEGMENT_S
+): SpeechSegment[] {
+  const step = Math.round(maxSegmentS * VAD_SAMPLE_RATE);
+  const segments: SpeechSegment[] = [];
+  for (let start = 0; start < audio.length; start += step) {
+    segments.push({ startSample: start, endSample: Math.min(audio.length, start + step) });
+  }
+  return segments;
+}
+
+/**
  * Lightweight energy-based speech detector used when Silero VAD is unavailable.
  * Frames whose RMS is above `peak * relativeThreshold` (or an absolute floor)
  * are treated as speech.
