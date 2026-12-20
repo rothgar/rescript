@@ -31,4 +31,13 @@ function assert(cond: unknown, msg: string): asserts cond {
   assert(!isWebGpuDeviceLostError(""), "empty");
 }
 
+assert(
+  isWebGpuDeviceLostError(
+    new Error(
+      'failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: WebGPU validation failed. [Invalid Buffer (unlabeled)] is invalid due to a previous error. - While validating [BindGroupDescriptor ""Transpose""] against [BindGroupLayout (unlabeled)]'
+    )
+  ),
+  "invalid-buffer validation error falls back to WASM"
+);
+
 console.log("webgpu-test: ok");
